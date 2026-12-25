@@ -3,7 +3,7 @@
 纯 shell（零二进制）的 KernelSU / Magisk / APatch 模块：定时从 `lonixbox.xyz/kb` 同步 keybox，先在本地严格校验，再原子写入受支持的 keybox 后端。
 
 - 版本：**v1.0.0**（versionCode 10000）
-- 刷入包：`01-必装文件（刷这个）/lonix_kb-v1.0.0.zip`（67,735 B，sha256 `8aa83ee4…e9c9`）
+- 刷入包：`01-必装文件（刷这个）/lonix_kb-v1.0.0.zip`（67,683 B，sha256 `daea3eb1…502f`）
 - 实测组合：一加 Ace 5 竞速版 PLF110 / Android 17 / KernelSU + **TEESimulator-RS v6.0.1-282**
 - 许可：MIT（`lib/der.awk` 等第三方声明见 `04-源码与许可/NOTICE.txt`）
 
@@ -29,7 +29,7 @@
 - 校验失败绝不碰现有 keybox；同目录临时文件 + 原子 `mv`；写前备份保留 5 份，可一键回滚。
 - 模式：`auto`（默认，有效就保持、失效/吊销/临期才换）、`latest`、`fixed`、`pinned`。
 - 后端：自动识别唯一启用的后端；检测到活跃 XPY Keystone / Specter 或多后端时 auto 拒绝写入。
-- WebUI：状态、设置、历史版本、立即同步（后台执行，不卡界面）、回滚、重启 keystore2、日志、doctor。
+- WebUI：状态（约 0.9s）、设置、历史版本（30 分钟缓存，约 0.1s）、立即同步（显示进度文案；CRL 失败缓存生效时约 1.3s）、回滚、重启 keystore2、日志、doctor。
 - 调度：开机 45s 后首次同步，每 5 分钟轻量 tick，每 2 小时完整同步，每 30 分钟 CRL/临期快检。
 
 ## 安装（先装后端）

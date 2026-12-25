@@ -1,19 +1,19 @@
 lonix_kb v1.0.0 发布记录
 =======================
 
-发布日期：2026-12-26
+发布日期：2026-12-26（当日最终修订）
 适用：一加 Ace 5 竞速版 PLF110（Android 17 / SDK 37，KernelSU）实测；
       其它 KernelSU / Magisk / APatch 设备理论通用，但需自备受支持后端。
 
 一、发布文件与校验值
 --------------------
 01-必装文件（刷这个）\lonix_kb-v1.0.0.zip
-  大小：67,735 B（18 文件）
-  sha256：8aa83ee4b7a0b4b9a4bc8fb6e9a6c274252eb0f67c79a193451aa8822a5ae9c9
+  大小：67,683 B（18 文件）
+  sha256：daea3eb16dc7b4516c8c0723ed6db51da87934143533bc4093d3cdd70aea502f
 
 04-源码与许可\lonix_kb-v1.0.0-源码.zip
-  大小：78,284 B
-  sha256：d358bc26235f161adee1b644ba05cd0fa32318e1f564e98b8570ca6f4f152295
+  大小：78,232 B
+  sha256：c585390ef0bb69df49b6065a3c8e4b21a7e3c1e3f4007dd8040be28f4059db97
 
 （完整校验值见 05-作者自用\SHA256SUMS.txt）
 
@@ -40,18 +40,19 @@ lonix_kb v1.0.0 发布记录
 3. WebUI 与调度
    - WebUI：状态卡、设置、历史版本、立即同步、回滚、重启 keystore2、日志、doctor；
      严格 CSP、无内联脚本、无 innerHTML、固定命令与参数白名单；
-   - 状态读取快速路径：目标文件未变时复用上次校验结果（仅做到期/吊销快速判断）；
-   - 历史版本默认 30 分钟缓存，「重新拉取」强制联网；
-   - 立即同步改为后台 sync-bg + 轮询状态/日志，不再阻塞卡死；
-   - CRL 下载超时 30s -> 8s，失败后 5 分钟内先用缓存/快照；
+   - 状态读取快速路径：目标文件未变时复用上次校验结果（仅做到期/吊销快速判断），
+     配置/状态解析改为纯 shell、模块扫描合并为一次 awk（实测 0.9s，原 3.9s）；
+   - 历史版本默认 30 分钟缓存，「重新拉取」强制联网（实测 0.1s，原 8.4s）；
+   - 「立即同步」显示进度文案后同步执行；CRL 超时 30s -> 6s，失败后 30 分钟内先用缓存/快照
+     （实测 1.3s 完成，原约 41s 卡死）；
    - 调度：开机 45s 后首次同步，每 5 分钟 tick，每 2 小时完整同步，每 30 分钟 CRL 快检。
 
 4. 本次上机前预检/安装中发现并修复
    - Android 17 toybox tr 不解析 \011\012\015\040-\176 八进制转义，导致 ASCII 检查误判：
      改为优先使用 busybox tr（$TR）；
    - customize.sh 的 ui_print 包装递归调用自身，导致 ksud 安装失败：改为仅在内置 ui_print
-     不存在时定义兜底函数；
-   - kb_ctl status 每字段 fork tr+sed 导致刷新约 2 秒：改为纯 shell JSON 转义；
+     不存在时定义兜底函数；同时去重后端提示；
+   - kb_ctl status 每字段 fork tr+sed、每行 config 多次 fork：改为纯 shell 转义/裁剪/状态读取；
    - 模块扫描每模块多次 fork sed/tr：合并为一次 awk；
    - 服务器 /kb/keybox.xml 固定软链过期（meow-202612020405，2026-12-10 到期）：
      2026-12-26 已改指向 evoker-202612241825（旧软链目标已备份在服务器）。
@@ -61,9 +62,10 @@ lonix_kb v1.0.0 发布记录
 - 清理旧残留：xpy_keybox、xpy_keybox-backups、specter、tricky_store/keybox.xml.disabled；
   保留 tricky_store/target.txt 与 omk/logs。
 - 安装 TEESimulator-RS v6.0.1-282（稳定版，未升级 prerelease 307）。
-- 安装 lonix_kb 后首次同步：2026-12-26 00:48:39 写入 evoker-202612241825（4 证，ecdsa），
-  到期 2027-01-04 00:28 UTC，剩余 9 天 7 小时；TEESimulator/supervisor 进程正常。
-- 重启后目标 keybox 仍保持 evoker，状态正常；自动模式第二次同步保持不变。
+- 安装最终 lonix_kb 包并重启：keybox 保持 evoker-202612241825（4 证，ecdsa，到期 2027-01-04 00:28 UTC），
+  WebUI 显示剩余 9 天 7 小时；TEESimulator/supervisor 进程正常；backend_ok=true。
+- 性能实测：status 0.87~0.96s；history 缓存 0.09s；sync 1.34s（CRL 失败缓存生效时）；
+  CRL 首次在线尝试超时 6s 后写 30 分钟失败缓存。
 - 设备端临时目录干跑通过；WebUI 无头测试与静态检查通过。
 
 四、已知限制
@@ -73,6 +75,7 @@ lonix_kb v1.0.0 发布记录
 - 当前网络访问 android.googleapis.com 超时，CRL 使用内置快照，可能滞后于最新吊销。
 - 必须安装受支持的后端后本模块才会生效；单独刷入不会写 keybox，会提示未检测到后端。
 - 不同后端/机型/系统版本仍需自行验证；切换 keybox 可能导致应用重登。
+- 若需要替换 keybox（非保持状态），同步会额外下载 history/keybox，耗时约数秒到十余秒，属正常。
 
 五、许可与来源
 --------------
