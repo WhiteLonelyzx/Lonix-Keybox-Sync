@@ -1,0 +1,61 @@
+lonix_kb · Lonix Keybox Sync · v1.0.0
+================================================
+
+一句话：
+  纯 shell（零二进制）的 KernelSU / Magisk / APatch 模块，定时从 lonixbox.xyz/kb 同步 keybox，
+  本地完成证书链 / 到期 / 吊销 / 私钥匹配 / 根证书 / 元数据交叉校验后才原子写入目标后端。
+  本模块只负责“同步 + 校验 + 回滚”，不提供 keystore hook；需要先安装一个受支持的后端。
+
+必装文件：
+  01-必装文件（刷这个）\lonix_kb-v1.0.0.zip
+  sha256: 8aa83ee4b7a0b4b9a4bc8fb6e9a6c274252eb0f67c79a193451aa8822a5ae9c9
+
+先装后端（任选一个，本模块不内置）：
+  - TEESimulator-RS（推荐，本次实机验证组合）：开源 Kotlin，复用 /data/adb/tricky_store 目录
+    本次验证版本 v6.0.1-282；上游：https://github.com/Enginex0/TEESimulator-RS/releases
+    （v6.0.1-307 目前是 prerelease 测试版，未升级）
+  - TrickyStore：闭源，/data/adb/tricky_store/keybox.xml（与 TEESimulator-RS 同目录）
+  - TEESimulator：开源 C++，/data/adb/teesim/keybox.xml 或 config.json 指定文件
+  - OhMyKeymint：Rust，/data/misc/keystore/omk/keybox.xml（需要 EC 密钥；chown 1017:1017 600）
+
+默认配置：
+  MODE=auto       当前 keybox 有效且未吊销就保持不变；失效/吊销/临期（默认剩余 <24h）才换最新有效版本
+  TARGET_BACKEND=auto   自动识别唯一启用的后端；检测到活跃 XPY Keystone / Specter / 多后端时拒绝写入
+  INTERVAL=7200         每 2 小时完整同步一次；每 5 分钟轻量 tick；每 30 分钟做一次 CRL/临期快检
+  CHECK_REVOCATION=1    使用 Google 吊销列表（在线更新；不可达时用缓存/内置快照并告警）
+  RELOAD=auto           依赖后端热重载；也可在 WebUI 改 keystore2 强制重启
+
+上机步骤（已实测：PLF110 / Android 17 / KernelSU + TEESimulator-RS v6.0.1-282）：
+  1. 先安装并启用一个后端（推荐 TEESimulator-RS v6.0.1-282），重启后确认后端正常。
+  2. 若之前装过 XPY Keystone / Specter 等，先卸载并清理旧残留（旧 keybox 私钥不要留在设备上）。
+  3. KernelSU 管理器刷入 lonix_kb-v1.0.0.zip，重启手机。
+  4. 默认开机 45 秒后自动同步；也可在模块页点「执行」或打开 WebUI 点「立即同步」。
+  5. WebUI 应显示：当前 keybox 有效、版本（如 evoker-202612241825）、到期时间与剩余天数。
+  实测结果：自动同步成功写入 4 证书 evoker-202612241825，到期 2027-01-04 00:28 UTC，
+  显示剩余约 9 天 7 小时；TEESimulator 进程运行正常，重启后 keybox 保持有效。
+
+WebUI 说明：
+  - 状态读取做了缓存快速路径；历史版本默认读 30 分钟缓存（「重新拉取」才强制联网）。
+  - 「立即同步」改为后台执行并轮询状态/日志，不会再把界面卡死；可退出重进查看结果。
+  - 当前网络访问 Google CRL 超时，会使用内置快照并显示离线提示；联网/VPN 后会在线更新。
+
+重要提醒：
+  - 本模块不包含任何 keybox / 私钥 / 服务器凭据；状态与备份目录 /data/adb/lonix_kb 权限 700。
+  - 切换 keybox 可能导致部分应用需要重新登录；auto 模式在有效期内不会频繁更换。
+  - 卸载不会删除已写入后端的 keybox（避免突然失去证明能力），但会删除本模块的状态/备份；
+    需要恢复旧 keybox 请在卸载前通过 WebUI 回滚或手动备份。
+  - 设备端没有 curl/openssl 时退回 KernelSU busybox wget；实测其 HTTPS 不校验证书（传输层残余风险），
+    模块依靠内容级校验（根指纹固定、私钥匹配、全链有效期、CRL、history 元数据）兜底。
+
+验证状态：
+  - 本地：四模式、保持、回滚、过期/吊销/篡改拒绝、元数据核对、后端识别与 XPY 冲突模拟、
+    WebUI 无头 Edge 交互与移动端布局检查全部通过。
+  - 实机：PLF110 上完成临时目录干跑；正式安装 TEESimulator-RS v6.0.1-282 + lonix_kb 后验证
+    keybox 写入、热重载、重启保持、剩余 9 天 7 小时显示正确。
+  - 未升级 TEE 到 v6.0.1-307（prerelease 测试版）。
+
+详细资料：
+  00-开始阅读\00-总览.md
+  03-技术文档\使用说明.md / 上机前风险评估与恢复指南.md / 上机前评估报告-PLF110-20261226.md
+  04-源码与许可\（MIT 许可 + 第三方声明 + 源码包）
+  05-作者自用\SHA256SUMS.txt

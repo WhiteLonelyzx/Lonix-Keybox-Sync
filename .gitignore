@@ -1,0 +1,19 @@
+# keys / secrets
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+deploy*
+*credentials*
+*secret*
+# temp / caches
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

@@ -1,0 +1,39 @@
+lonix_kb 第三方声明
+===================
+
+1. lib/der.awk
+   改编自 Keybox Warden 的 common/der.awk
+   Copyright (c) 2026 mcjosh
+   https://github.com/mcjosh-sys/keybox-warden
+   许可：MIT License（全文见下）
+
+2. etc/crl-snapshot.json
+   Google Android 证明吊销状态列表（公开数据）
+   来源：https://android.googleapis.com/attestation/status
+   快照取自 tricky-addon-enhanced 仓库内置版本，仅作离线兜底，模块会优先联网更新。
+
+3. 本模块未包含任何 keybox 私钥、证书私钥或服务器凭据；keybox 仅在运行时从数据源下载到
+   root-only 目录（/data/adb/lonix_kb，权限 700），校验通过后才写入目标后端。
+
+------------------------------------------------------------------------------
+MIT License (Keybox Warden der.awk)
+
+Copyright (c) 2026 mcjosh
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

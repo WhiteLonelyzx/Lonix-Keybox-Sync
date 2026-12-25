@@ -1,0 +1,5 @@
+8aa83ee4b7a0b4b9a4bc8fb6e9a6c274252eb0f67c79a193451aa8822a5ae9c9  lonix_kb-v1.0.0.zip
+d358bc26235f161adee1b644ba05cd0fa32318e1f564e98b8570ca6f4f152295  lonix_kb-v1.0.0-源码.zip
+
+# lonix_kb v1.0.0 (versionCode 10000) 构建于 2026-12-25
+# 刷入包：01-必装文件（刷这个）/lonix_kb-v1.0.0.zip

@@ -1,0 +1,82 @@
+lonix_kb v1.0.0 发布记录
+=======================
+
+发布日期：2026-12-26
+适用：一加 Ace 5 竞速版 PLF110（Android 17 / SDK 37，KernelSU）实测；
+      其它 KernelSU / Magisk / APatch 设备理论通用，但需自备受支持后端。
+
+一、发布文件与校验值
+--------------------
+01-必装文件（刷这个）\lonix_kb-v1.0.0.zip
+  大小：67,735 B（18 文件）
+  sha256：8aa83ee4b7a0b4b9a4bc8fb6e9a6c274252eb0f67c79a193451aa8822a5ae9c9
+
+04-源码与许可\lonix_kb-v1.0.0-源码.zip
+  大小：78,284 B
+  sha256：d358bc26235f161adee1b644ba05cd0fa32318e1f564e98b8570ca6f4f152295
+
+（完整校验值见 05-作者自用\SHA256SUMS.txt）
+
+二、本版内容
+------------
+1. 同步与校验
+   - 从 https://lonixbox.xyz/kb 拉取 latest.json / history.json / keybox-*.xml / keybox.xml；
+   - 整文件 SHA-256 与 history 元数据交叉核对（certs、叶 serial/指纹/到期、链指纹、根指纹）；
+   - XML 结构 / ASCII / 拒绝 DTD；每 Key 私钥与证书数量一致；≥3 张证书；
+   - DER 解析（der.awk）：全链有效期、issuer/subject 衔接、根自签且为 Google 根
+     （指纹 6d9db4ce…bcc0，拒绝 AOSP 软件根）、私钥↔叶公钥匹配；
+   - 全链序列号查 Google CRL（在线更新；不可达时用本地缓存/内置 1660 条快照并告警）；
+   - 可选 openssl 链验签（设备无 openssl 时跳过）。
+
+2. 模式与后端
+   - 默认 MODE=auto：当前 keybox 有效且未吊销就保持不变；失效/吊销/剩余 <24h 才替换；
+   - 其它模式：latest / fixed / pinned；
+   - 自动识别后端：TrickyStore / TEESimulator-RS（/data/adb/tricky_store）、
+     TEESimulator（/data/adb/teesim，支持 config.json 自定义路径）、
+     OhMyKeymint（/data/misc/keystore/omk，要求 EC 密钥，chown 1017:1017 600）；
+   - 检测到活跃 XPY Keystone / Specter 或多后端时 auto 拒绝写入；显式后端需确认；
+   - 写前备份保留 5 份、同目录临时文件原子 mv、权限 600/700、失败保留旧 keybox。
+
+3. WebUI 与调度
+   - WebUI：状态卡、设置、历史版本、立即同步、回滚、重启 keystore2、日志、doctor；
+     严格 CSP、无内联脚本、无 innerHTML、固定命令与参数白名单；
+   - 状态读取快速路径：目标文件未变时复用上次校验结果（仅做到期/吊销快速判断）；
+   - 历史版本默认 30 分钟缓存，「重新拉取」强制联网；
+   - 立即同步改为后台 sync-bg + 轮询状态/日志，不再阻塞卡死；
+   - CRL 下载超时 30s -> 8s，失败后 5 分钟内先用缓存/快照；
+   - 调度：开机 45s 后首次同步，每 5 分钟 tick，每 2 小时完整同步，每 30 分钟 CRL 快检。
+
+4. 本次上机前预检/安装中发现并修复
+   - Android 17 toybox tr 不解析 \011\012\015\040-\176 八进制转义，导致 ASCII 检查误判：
+     改为优先使用 busybox tr（$TR）；
+   - customize.sh 的 ui_print 包装递归调用自身，导致 ksud 安装失败：改为仅在内置 ui_print
+     不存在时定义兜底函数；
+   - kb_ctl status 每字段 fork tr+sed 导致刷新约 2 秒：改为纯 shell JSON 转义；
+   - 模块扫描每模块多次 fork sed/tr：合并为一次 awk；
+   - 服务器 /kb/keybox.xml 固定软链过期（meow-202612020405，2026-12-10 到期）：
+     2026-12-26 已改指向 evoker-202612241825（旧软链目标已备份在服务器）。
+
+三、实机验证结果（PLF110 / Android 17 / KernelSU）
+-------------------------------------------------
+- 清理旧残留：xpy_keybox、xpy_keybox-backups、specter、tricky_store/keybox.xml.disabled；
+  保留 tricky_store/target.txt 与 omk/logs。
+- 安装 TEESimulator-RS v6.0.1-282（稳定版，未升级 prerelease 307）。
+- 安装 lonix_kb 后首次同步：2026-12-26 00:48:39 写入 evoker-202612241825（4 证，ecdsa），
+  到期 2027-01-04 00:28 UTC，剩余 9 天 7 小时；TEESimulator/supervisor 进程正常。
+- 重启后目标 keybox 仍保持 evoker，状态正常；自动模式第二次同步保持不变。
+- 设备端临时目录干跑通过；WebUI 无头测试与静态检查通过。
+
+四、已知限制
+------------
+- 设备无 curl/openssl 时退回 KernelSU busybox wget，其提示 TLS certificate validation not
+  implemented（HTTPS 传输层不校验证书）；模块依靠内容级校验兜底，属于残余风险。
+- 当前网络访问 android.googleapis.com 超时，CRL 使用内置快照，可能滞后于最新吊销。
+- 必须安装受支持的后端后本模块才会生效；单独刷入不会写 keybox，会提示未检测到后端。
+- 不同后端/机型/系统版本仍需自行验证；切换 keybox 可能导致应用重登。
+
+五、许可与来源
+--------------
+- 本模块代码：MIT License（Copyright 2026 Lonix）。
+- lib/der.awk 改编自 Keybox Warden（MIT，Copyright 2026 mcjosh），头部署名保留。
+- etc/crl-snapshot.json 为 Google 公开吊销列表数据快照（取自 tricky-addon-enhanced 内置版本）。
+- 详见 04-源码与许可\LICENSE、NOTICE.txt、许可说明.md。
