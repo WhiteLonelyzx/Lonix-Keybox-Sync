@@ -1,5 +1,11 @@
 # 更新日志
 
+## 下载（v1.0.0）
+
+- GitHub Release：<https://github.com/WhiteLonelyzx/Lonix-Keybox-Sync/releases/tag/v1.0.0>
+- 自有服务器：<https://lonixbox.xyz/mods/root/lonix_kb/>
+- 123 云盘：<https://1843738095.share.123pan.cn/123pan/12QbTd-bmsXv>（提取码：`yRJo`）
+
 ## v1.0.0 — 2026-12-26
 
 首个公开版本。纯 shell + awk + 本地 WebUI，无二进制；**只做 keybox 同步/校验/回滚，需要搭配受支持后端**。

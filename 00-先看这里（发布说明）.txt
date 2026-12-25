@@ -11,6 +11,11 @@ lonix_kb · Lonix Keybox Sync · v1.0.0
   大小：67,683 B（18 文件）
   sha256: daea3eb16dc7b4516c8c0723ed6db51da87934143533bc4093d3cdd70aea502f
 
+下载渠道（三个）：
+  GitHub Release：https://github.com/WhiteLonelyzx/Lonix-Keybox-Sync/releases/tag/v1.0.0
+  自有服务器：https://lonixbox.xyz/mods/root/lonix_kb/
+  123 云盘：https://1843738095.share.123pan.cn/123pan/12QbTd-bmsXv 提取码：yRJo
+
 先装后端（任选一个，本模块不内置）：
   - TEESimulator-RS（推荐，本次实机验证组合）：开源 Kotlin，复用 /data/adb/tricky_store 目录
     本次验证版本 v6.0.1-282；上游：https://github.com/Enginex0/TEESimulator-RS/releases

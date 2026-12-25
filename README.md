@@ -13,8 +13,9 @@
 
 ## 下载
 
-- 服务器下载区：<https://lonixbox.xyz/mods/root/lonix_kb/>
-- GitHub：<https://github.com/WhiteLonelyzx/Lonix-Keybox-Sync/releases>
+- GitHub Release：<https://github.com/WhiteLonelyzx/Lonix-Keybox-Sync/releases/tag/v1.0.0>
+- 自有服务器：<https://lonixbox.xyz/mods/root/lonix_kb/>
+- 123 云盘：<https://1843738095.share.123pan.cn/123pan/12QbTd-bmsXv>（提取码：`yRJo`）
 - 自建 Gitea：<https://git.lonixbox.xyz/lonix/Lonix-Keybox-Sync/releases>
 
 ## 它做什么
